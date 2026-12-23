@@ -10,16 +10,18 @@ import ServiceIcon from '@/components/shared/ServiceIcon';
 import { getServices } from '@/lib/getServices';
 import type { DisplayService } from '@/lib/serviceAdapter';
 import { isRentToken, rentCvsHref } from '@/lib/workerListing';
+import { getPageCms, type CmsSection } from '@/lib/getPageContent';
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const isAr = locale === 'ar';
-  const title = isAr ? 'خدماتنا' : 'Our Services';
-  const description = isAr
+  const cms = await getPageCms('services', locale);
+  const title = cms.meta.title || (isAr ? 'خدماتنا' : 'Our Services');
+  const description = cms.meta.description || (isAr
     ? 'خدمات الصفار للاستقدام — عمالة منزلية، سائقون، عمالة ماهرة، توظيف مؤسسي، ومعالجة التأشيرات.'
-    : 'Alsaffar recruitment services — domestic workers, drivers, skilled labor, corporate staffing, and visa processing.';
+    : 'Alsaffar recruitment services — domestic workers, drivers, skilled labor, corporate staffing, and visa processing.');
   const alternates = buildAlternates(locale, '/services');
   return {
     title,
@@ -29,10 +31,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function ServicesContent({ services }: { services: DisplayService[] }) {
+function ServicesContent({ services, sections }: { services: DisplayService[]; sections: Record<string, CmsSection> }) {
   const t = useTranslations('servicesPage');
   const locale = useLocale();
   const isAr = locale === 'ar';
+
+  /** ERP value when the client filled it, otherwise the static default for this locale. */
+  const txt = (section: string, field: string, fallback: string): string =>
+    sections[section]?.[field] || fallback;
 
   const titleFor = (s: DisplayService) => {
     const fromApi = isAr ? s.title.ar : s.title.en;
@@ -71,28 +77,25 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
     }
   };
 
-  const steps = [
-    {
-      num: '01',
-      title: locale === 'ar' ? 'تقديم الطلب' : 'Submit Request',
-      desc: locale === 'ar' ? 'أخبرنا عن احتياجاتك من العمالة' : 'Tell us your manpower requirements',
-    },
-    {
-      num: '02',
-      title: locale === 'ar' ? 'الفرز والاختيار' : 'Screen & Select',
-      desc: locale === 'ar' ? 'نفرز المرشحين المؤهلين ونختار الأفضل' : 'We shortlist the best qualified candidates',
-    },
-    {
-      num: '03',
-      title: locale === 'ar' ? 'التوثيق والتأشيرة' : 'Documentation',
-      desc: locale === 'ar' ? 'نتولى جميع الأوراق والتأشيرات' : 'We handle all paperwork and visas',
-    },
-    {
-      num: '04',
-      title: locale === 'ar' ? 'الوصول والتسليم' : 'Arrival & Handover',
-      desc: locale === 'ar' ? 'استلام العامل مع الدعم الكامل' : 'Worker arrives with full support',
-    },
-  ];
+  const stepDefaults = isAr
+    ? [
+        ['تقديم الطلب', 'أخبرنا عن احتياجاتك من العمالة'],
+        ['الفرز والاختيار', 'نفرز المرشحين المؤهلين ونختار الأفضل'],
+        ['التوثيق والتأشيرة', 'نتولى جميع الأوراق والتأشيرات'],
+        ['الوصول والتسليم', 'استلام العامل مع الدعم الكامل'],
+      ]
+    : [
+        ['Submit Request', 'Tell us your manpower requirements'],
+        ['Screen & Select', 'We shortlist the best qualified candidates'],
+        ['Documentation', 'We handle all paperwork and visas'],
+        ['Arrival & Handover', 'Worker arrives with full support'],
+      ];
+
+  const steps = stepDefaults.map(([defTitle, defDesc], i) => ({
+    num: `0${i + 1}`,
+    title: txt('services-process', `step${i + 1}_title`, defTitle),
+    desc: txt('services-process', `step${i + 1}_desc`, defDesc),
+  }));
 
   const countries = [
     { code: 'ph', name: 'Philippines' },
@@ -109,8 +112,8 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
     <>
       <div>
         <PageBanner
-          title={t('title')}
-          subtitle={t('subtitle')}
+          title={txt('hero', 'heading', t('title'))}
+          subtitle={txt('hero', 'body', t('subtitle'))}
           badgeText={locale === 'ar' ? 'ما نقدمه' : 'What We Offer'}
           iconType="services"
         />
@@ -127,7 +130,7 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
               {locale === 'ar' ? 'العملية' : 'Our Process'}
             </div>
             <h2 className="text-4xl font-black text-white">
-              {locale === 'ar' ? 'كيف نعمل' : 'How It Works'}
+              {txt('services-process', 'heading', locale === 'ar' ? 'كيف نعمل' : 'How It Works')}
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -157,12 +160,12 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
               {locale === 'ar' ? 'خدماتنا' : 'What We Offer'}
             </div>
             <h2 className="text-4xl font-black text-brand-dark mb-3">
-              {locale === 'ar' ? 'حلول شاملة لاحتياجاتك' : 'Complete Recruitment Solutions'}
+              {txt('services-grid', 'heading', locale === 'ar' ? 'حلول شاملة لاحتياجاتك' : 'Complete Recruitment Solutions')}
             </h2>
             <p className="text-gray-500 text-lg max-w-xl mx-auto">
-              {locale === 'ar'
+              {txt('services-grid', 'body', locale === 'ar'
                 ? 'نقدم طيفاً واسعاً من خدمات الاستقدام والتوظيف'
-                : 'A full spectrum of recruitment and staffing services'}
+                : 'A full spectrum of recruitment and staffing services')}
             </p>
           </div>
 
@@ -242,7 +245,7 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
               href={`/${locale}/contact`}
               className="inline-flex items-center gap-3 bg-brand-orange hover:bg-brand-orange-dark text-white px-10 py-4 rounded-xl font-bold text-lg transition-colors duration-200 shadow-lg shadow-brand-orange/30"
             >
-              {locale === 'ar' ? 'استفسر عن خدماتنا' : 'Enquire About Our Services'}
+              {txt('cta', 'cta_label', locale === 'ar' ? 'استفسر عن خدماتنا' : 'Enquire About Our Services')}
               <ArrowRight size={20} className={locale === 'ar' ? 'rotate-180' : ''} />
             </Link>
           </div>
@@ -263,12 +266,12 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
             {locale === 'ar' ? 'دول المصدر' : 'Source Countries'}
           </div>
           <h2 className="text-4xl font-black text-white mb-4">
-            {locale === 'ar' ? 'نستقدم من أفضل دول العمالة' : 'We Recruit From 8+ Countries'}
+            {txt('services-countries', 'heading', locale === 'ar' ? 'نستقدم من أفضل دول العمالة' : 'We Recruit From 8+ Countries')}
           </h2>
           <p className="text-white/60 text-lg mb-12 max-w-2xl mx-auto">
-            {locale === 'ar'
+            {txt('services-countries', 'body', locale === 'ar'
               ? 'نستقدم العمالة المؤهلة وفق أعلى معايير الجودة والكفاءة'
-              : 'Qualified workers sourced under the highest quality and ethical standards'}
+              : 'Qualified workers sourced under the highest quality and ethical standards')}
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             {countries.map((c) => (
@@ -298,6 +301,6 @@ function ServicesContent({ services }: { services: DisplayService[] }) {
 export default async function ServicesPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { services } = await getServices();
-  return <ServicesContent services={services} />;
+  const [{ services }, cms] = await Promise.all([getServices(), getPageCms('services', locale)]);
+  return <ServicesContent services={services} sections={cms.sections} />;
 }

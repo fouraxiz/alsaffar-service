@@ -51,3 +51,7 @@ See more: https://nextjs.org/docs/app/guides/local-development
 [getBanners] ERP unavailable, using static fallback: ERP GET /banners -> 401 {"success":false,"message":"Missing API token."}
 [getSite] ERP unavailable, using static fallback: ERP GET /site -> 401 {"success":false,"message":"Missing API token."}
 [getSite] ERP unavailable, using static fallback: ERP GET /site -> 401 {"success":false,"message":"Missing API token."}
+[getSite] ERP unavailable, using static fallback: ERP GET /site timed out after 8000ms
+[getSite] ERP unavailable, using static fallback: ERP GET /site timed out after 8000ms
+ GET /en/about 200 in 10.3s (next.js: 277ms, proxy.ts: 423ms, generate-params: 129ms, application-code: 9.6s)
+[browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior

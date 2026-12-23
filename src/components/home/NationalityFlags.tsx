@@ -34,6 +34,7 @@ export default function NationalityFlags() {
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'domestic' | 'driver' | 'skilled'>('all');
   const [hovered, setHovered] = useState<string | null>(null);
+  const [brokenFlags, setBrokenFlags] = useState<Record<string, boolean>>({});
 
   const [selectedNationality, setSelectedNationality] = useState<Nationality | null>(null);
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -181,11 +182,20 @@ export default function NationalityFlags() {
                 }`}>
                 {/* Flag Image from CDN */}
                 <div className="w-12 h-9 relative rounded overflow-hidden shadow-sm flex items-center justify-center bg-gray-50">
-                  <img
-                    src={`https://flagcdn.com/w80/${nat.code}.png`}
-                    alt={nat.nameEn}
-                    className="w-full h-full object-cover"
-                  />
+                  {brokenFlags[nat.code] ? (
+                    <span className="text-xs font-black uppercase text-brand-dark/70 tracking-wider">
+                      {nat.code}
+                    </span>
+                  ) : (
+                    <img
+                      src={`https://flagcdn.com/w80/${nat.code}.png`}
+                      alt={nat.nameEn}
+                      className="w-full h-full object-cover"
+                      onError={() =>
+                        setBrokenFlags((prev) => ({ ...prev, [nat.code]: true }))
+                      }
+                    />
+                  )}
                 </div>
 
                 <div className="text-center w-full">

@@ -5,26 +5,6 @@ import Image from 'next/image';
 
 const ROTATE_INTERVAL_MS = 5000;
 
-/** Fallback when ERP has no live `home_hero` banners with images. */
-const FALLBACK_HERO_IMAGES = [
-  {
-    src: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=700&q=85&auto=format&fit=crop',
-    alt: 'Professional business meeting',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=700&q=85&auto=format&fit=crop',
-    alt: 'Professional consultant welcoming a client',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=700&q=85&auto=format&fit=crop',
-    alt: 'Domestic worker cleaning a home',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=700&q=85&auto=format&fit=crop',
-    alt: 'Experienced recruitment professional',
-  },
-];
-
 type HeroSlide = { src: string; alt: string };
 
 function subscribeToReducedMotion(onStoreChange: () => void) {
@@ -44,7 +24,8 @@ function getReducedMotionSnapshot() {
 export default function HeroImageRotator() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [slides, setSlides] = useState<HeroSlide[]>(FALLBACK_HERO_IMAGES);
+  const [slides, setSlides] = useState<HeroSlide[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
     getReducedMotionSnapshot,
@@ -56,20 +37,23 @@ export default function HeroImageRotator() {
     fetch('/api/banners?placement=home_hero')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!active || !Array.isArray(data?.banners)) return;
-        const fromErp: HeroSlide[] = data.banners
-          .filter((b: { image?: string | null }) => !!b.image)
-          .map((b: { image: string; title?: { en?: string | null; ar?: string | null } }) => ({
-            src: b.image,
-            alt: (b.title?.en || b.title?.ar || 'Hero image').trim(),
-          }));
-        if (fromErp.length > 0) {
+        if (!active) return;
+        if (Array.isArray(data?.banners)) {
+          const fromErp: HeroSlide[] = data.banners
+            .filter((b: { image?: string | null }) => !!b.image)
+            .map((b: { image: string; title?: { en?: string | null; ar?: string | null } }) => ({
+              src: b.image,
+              alt: (b.title?.en || b.title?.ar || 'Hero image').trim(),
+            }));
           setSlides(fromErp);
           setIndex(0);
         }
       })
       .catch(() => {
-        /* keep Unsplash fallback */
+        // Do not fall back to hardcoded stock images.
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
       });
     return () => {
       active = false;
@@ -77,6 +61,7 @@ export default function HeroImageRotator() {
   }, []);
 
   const showNextImage = () => {
+    if (slides.length <= 1) return;
     setIndex((i) => (i + 1) % slides.length);
   };
 
@@ -88,6 +73,17 @@ export default function HeroImageRotator() {
     );
     return () => clearInterval(id);
   }, [paused, reducedMotion, slides.length]);
+
+  if (slides.length === 0) {
+    return (
+      <div
+        aria-busy={!loaded}
+        className={`relative block w-full max-w-md aspect-[7/8] rounded-3xl overflow-hidden shadow-2xl shadow-orange-100 z-10 bg-gradient-to-br from-slate-100 to-orange-50 ${
+          !loaded ? 'animate-pulse' : ''
+        }`}
+      />
+    );
+  }
 
   return (
     <button
@@ -118,15 +114,12 @@ export default function HeroImageRotator() {
               unoptimized={unoptimized}
               className={`object-cover ${active && !reducedMotion ? 'animate-kenburns' : ''}`}
               style={{
-                // alternate zoom direction so consecutive slides don't feel identical
-                transformOrigin: i % 2 === 0 ? '30% 40%' : '70% 60%',
-                animationPlayState: paused ? 'paused' : 'running',
+                objectPosition: 'center center',
               }}
             />
           </div>
         );
       })}
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/30 via-transparent to-transparent" />
     </button>
   );
 }

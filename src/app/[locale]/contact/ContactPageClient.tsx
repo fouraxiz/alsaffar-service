@@ -14,7 +14,16 @@ const WhatsAppIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
-export default function ContactPageClient() {
+/** ERP-managed overrides resolved on the server; undefined = use the translated default. */
+export type ContactContent = {
+  bannerTitle?: string;
+  bannerSubtitle?: string;
+  formHeading?: string;
+  formBody?: string;
+  sidebarHeading?: string;
+};
+
+export default function ContactPageClient({content = {}}: {content?: ContactContent}) {
   const t = useTranslations('contactPage');
   const locale = useLocale();
   const site = useSite();
@@ -80,8 +89,8 @@ export default function ContactPageClient() {
       {/* Hero banner */}
       <div>
         <PageBanner
-          title={t('title')}
-          subtitle={t('subtitle')}
+          title={content.bannerTitle || t('title')}
+          subtitle={content.bannerSubtitle || t('subtitle')}
           badgeText={locale === 'ar' ? 'تواصل معنا' : 'Get In Touch'}
           iconType="contact"
         />
@@ -117,10 +126,10 @@ export default function ContactPageClient() {
             {/* Contact form */}
             <div className="lg:col-span-3">
               <h2 className="text-3xl font-black text-brand-dark mb-2">
-                {locale === 'ar' ? 'أرسل لنا رسالة' : 'Send Us a Message'}
+                {content.formHeading || (locale === 'ar' ? 'أرسل لنا رسالة' : 'Send Us a Message')}
               </h2>
               <p className="text-gray-500 text-lg mb-8">
-                {locale === 'ar' ? 'سنرد عليك في أقرب وقت ممكن' : "We'll get back to you as soon as possible"}
+                {content.formBody || (locale === 'ar' ? 'سنرد عليك في أقرب وقت ممكن' : "We'll get back to you as soon as possible")}
               </p>
 
               {submitted ? (
@@ -244,7 +253,7 @@ export default function ContactPageClient() {
             {/* Contact info sidebar */}
             <div className="lg:col-span-2 space-y-4">
               <h2 className="text-3xl font-black text-brand-dark mb-6">
-                {locale === 'ar' ? 'تواصل معنا' : 'Get in Touch'}
+                {content.sidebarHeading || (locale === 'ar' ? 'تواصل معنا' : 'Get in Touch')}
               </h2>
 
               <a

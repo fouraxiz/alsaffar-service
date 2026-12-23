@@ -70,7 +70,14 @@ function withFilterFallbacks(partial: Partial<FilterOptions>): FilterOptions {
   };
 }
 
-export default function CVBrowser() {
+export default function CVBrowser({
+  bannerTitle,
+  bannerSubtitle,
+}: {
+  /** ERP-managed hero copy (Website → Pages → Browse CVs); undefined = translated default. */
+  bannerTitle?: string;
+  bannerSubtitle?: string;
+} = {}) {
   const t = useTranslations('requestCV');
   const locale = useLocale();
 
@@ -324,8 +331,8 @@ export default function CVBrowser() {
   return (
     <div className="min-h-screen bg-transparent pb-16 relative">
       <PageBanner
-        title={t('title')}
-        subtitle={t('subtitle')}
+        title={bannerTitle || t('title')}
+        subtitle={bannerSubtitle || t('subtitle')}
         badgeText={locale === 'ar' ? 'تصفح السير الذاتية' : 'Discover Talent'}
         iconType="cv"
       />

@@ -3,9 +3,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {Zap, ShieldCheck, Scale, Headphones, RefreshCw, BadgeDollarSign, CheckCircle} from 'lucide-react';
 
-export default function WhyUs() {
+type WhyUsProps = {
+  /** Optional ERP-managed copy for the `why-us` section (flat text fields). */
+  section?: Record<string, string>;
+};
+
+export default function WhyUs({section = {}}: WhyUsProps) {
   const t = useTranslations('whyUs');
   const locale = useLocale();
+  /** ERP value when filled, otherwise the translated default. */
+  const txt = (field: string, fallback: string) => section[field] || fallback;
 
   const reasons = [
     {key: 'fast', icon: <Zap size={20} />, color: 'text-amber-500 bg-amber-50'},
@@ -52,10 +59,10 @@ export default function WhyUs() {
           {/* RIGHT — content */}
           <div className="order-1 lg:order-2">
             <div className="inline-block bg-brand-orange/10 text-brand-orange text-sm font-bold px-4 py-1.5 rounded-full mb-4">
-              {t('title')}
+              {txt('heading', t('title'))}
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-brand-dark mb-3">{t('title')}</h2>
-            <p className="text-gray-500 mb-8">{t('subtitle')}</p>
+            <h2 className="text-3xl sm:text-4xl font-black text-brand-dark mb-3">{txt('heading', t('title'))}</h2>
+            <p className="text-gray-500 mb-8">{txt('body', t('subtitle'))}</p>
 
             <div className="space-y-4">
               {reasons.map((reason) => (
@@ -67,8 +74,8 @@ export default function WhyUs() {
                     {reason.icon}
                   </div>
                   <div>
-                    <h3 className="font-bold text-brand-dark mb-0.5">{t(`${reason.key}.title`)}</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">{t(`${reason.key}.desc`)}</p>
+                    <h3 className="font-bold text-brand-dark mb-0.5">{txt(`${reason.key}_title`, t(`${reason.key}.title`))}</h3>
+                    <p className="text-gray-500 text-sm leading-relaxed">{txt(`${reason.key}_desc`, t(`${reason.key}.desc`))}</p>
                   </div>
                 </div>
               ))}
