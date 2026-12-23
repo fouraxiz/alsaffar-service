@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 
 const ROTATE_INTERVAL_MS = 5000;
+const DEFAULT_HERO_IMAGE = '/alsaffar.png';
 
 type HeroSlide = { src: string; alt: string };
 
@@ -78,10 +79,21 @@ export default function HeroImageRotator() {
     return (
       <div
         aria-busy={!loaded}
-        className={`relative block w-full max-w-md aspect-[7/8] rounded-3xl overflow-hidden shadow-2xl shadow-orange-100 z-10 bg-gradient-to-br from-slate-100 to-orange-50 ${
+        className={`relative flex items-center justify-center w-full max-w-md aspect-[7/8] rounded-3xl overflow-hidden shadow-2xl shadow-orange-100 z-10 bg-gradient-to-br from-slate-100 to-orange-50 ${
           !loaded ? 'animate-pulse' : ''
         }`}
-      />
+      >
+        {loaded && (
+          <Image
+            src={DEFAULT_HERO_IMAGE}
+            alt="Alsaffar Manpower Recruitment"
+            width={240}
+            height={240}
+            className="object-contain p-8 opacity-90"
+            priority
+          />
+        )}
+      </div>
     );
   }
 

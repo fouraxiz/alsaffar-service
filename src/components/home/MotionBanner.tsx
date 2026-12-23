@@ -42,6 +42,8 @@ function selectStripBanners(all: ApiBanner[]): ApiBanner[] {
   return stripOnly.length > 0 ? stripOnly : all.filter((b) => b.placement !== 'home_hero');
 }
 
+const DEFAULT_BANNER_IMAGE = '/alsaffar.png';
+
 function VisualBannerCard({ item, isAr, index }: { item: VisualItem; isAr: boolean; index: number }) {
   const inner = (
     <div
@@ -69,7 +71,17 @@ function VisualBannerCard({ item, isAr, index }: { item: VisualItem; isAr: boole
             boxShadow: '0 0 12px rgba(232,135,10,0.3)',
           }}
         >
-          <img src={item.src} alt={item.alt} className="object-cover object-center scale-110 w-full h-full" />
+          <img
+            src={item.src || DEFAULT_BANNER_IMAGE}
+            alt={item.alt}
+            className="object-cover object-center scale-110 w-full h-full bg-white"
+            onError={(e) => {
+              const fallback = `${window.location.origin}${DEFAULT_BANNER_IMAGE}`;
+              if (e.currentTarget.src !== fallback) {
+                e.currentTarget.src = DEFAULT_BANNER_IMAGE;
+              }
+            }}
+          />
         </div>
       </div>
         <div className="flex flex-col pe-4 leading-none gap-1">
