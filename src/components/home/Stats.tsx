@@ -2,30 +2,27 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Users, Building2, Clock, Globe } from 'lucide-react';
 
-export default function Stats() {
+export default function Stats({section = {}}: {section?: Record<string, string>}) {
   const t = useTranslations('stats');
+  const txt = (field: string, fallback: string) => section[field] || fallback;
+  const bgImage = section.image_url || '/images/Community_Service_Banner.png';
 
   const stats = [
-    { icon: <Users size={28} />, value: '5,000+', label: t('workers') },
-    { icon: <Building2 size={28} />, value: '1,200+', label: t('clients') },
-    { icon: <Clock size={28} />, value: '15+', label: t('years') },
-    { icon: <Globe size={28} />, value: '12+', label: t('countries') },
+    { icon: <Users size={28} />, value: txt('stat1_number', '5,000+'), label: txt('stat1_label', t('workers')) },
+    { icon: <Building2 size={28} />, value: txt('stat2_number', '1,200+'), label: txt('stat2_label', t('clients')) },
+    { icon: <Clock size={28} />, value: txt('stat3_number', '15+'), label: txt('stat3_label', t('years')) },
+    { icon: <Globe size={28} />, value: txt('stat4_number', '12+'), label: txt('stat4_label', t('countries')) },
   ];
 
   return (
     <section id="stats" className="relative py-16 overflow-hidden">
       {/* Background image with overlay */}
       <div className="absolute inset-0">
-        {/* <Image
-          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1400&q=60&auto=format&fit=crop"
-          alt="Office building"
-          fill
-          className="object-cover"
-        /> */}
         <Image
-          src="/images/Community_Service_Banner.png"
+          src={bgImage}
           alt="Office building"
           fill
+          unoptimized={!!section.image_url}
           className="object-cover"
         />
         <div className="absolute inset-0 bg-brand-dark/50" />

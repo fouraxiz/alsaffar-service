@@ -8,16 +8,19 @@ import CTABanner from '@/components/home/CTABanner';
 import WhatsAppPopup from '@/components/shared/WhatsAppPopup';
 import GuaranteeInfo from '@/components/home/GuaranteeInfo';
 import { getServices } from '@/lib/getServices';
-import { getHomeHeroContent } from '@/lib/getPageContent';
+import { getHomeHeroContent, getPageCms } from '@/lib/getPageContent';
+import { getSite } from '@/lib/getSite';
 
 type Props = {params: Promise<{locale: string}>};
 
 export default async function HomePage({params}: Props) {
   const {locale} = await params;
   setRequestLocale(locale);
-  const [{ services }, { hero }] = await Promise.all([
+  const [{ services }, { hero }, homeCms, { site }] = await Promise.all([
     getServices(),
     getHomeHeroContent(locale),
+    getPageCms('home', locale),
+    getSite(),
   ]);
 
   return (
@@ -26,10 +29,10 @@ export default async function HomePage({params}: Props) {
       <Hero initialContent={hero} />
       <ServicesSection initialServices={services} />
       <NationalityFlags />
-      <TrustBadgesTop />
-      <Stats />
-      <GuaranteeInfo />
-      <CTABanner />
+      <TrustBadgesTop section={homeCms.sections.accreditation} />
+      <Stats section={homeCms.sections.stats} />
+      <GuaranteeInfo section={homeCms.sections.guarantee} />
+      <CTABanner section={homeCms.sections.cta} whatsappNumber={site.whatsapp ?? undefined} />
     </>
   );
 }

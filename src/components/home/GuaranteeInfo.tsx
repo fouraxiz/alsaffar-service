@@ -3,9 +3,11 @@
 import {useTranslations} from 'next-intl';
 import {ShieldCheck, Scale, HeartHandshake} from 'lucide-react';
 import SilhouetteBackdrop from './SilhouetteBackdrop';
+import CmsText from '@/components/shared/CmsText';
 
-export default function GuaranteeInfo() {
+export default function GuaranteeInfo({section = {}}: {section?: Record<string, string>}) {
   const t = useTranslations('guarantee');
+  const txt = (field: string, fallback: string) => section[field] || fallback;
 
   const guarantees = [
     {
@@ -38,14 +40,12 @@ export default function GuaranteeInfo() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="inline-block bg-brand-orange/10 text-brand-orange text-sm font-bold px-4 py-1.5 rounded-full mb-3">
-            {t('badge')}
+            {txt('badge', t('badge'))}
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-brand-dark mb-3">
-            {t('title')}
+            {txt('heading', t('title'))}
           </h2>
-          <p className="text-gray-500 max-w-xl mx-auto text-base">
-            {t('subtitle')}
-          </p>
+          <CmsText text={txt('body', t('subtitle'))} className="text-gray-500 max-w-xl mx-auto text-base" />
         </div>
 
         {/* Guarantees Grid */}
@@ -59,11 +59,9 @@ export default function GuaranteeInfo() {
                 {item.icon}
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">
-                {t(`${item.key}.title`)}
+                {txt(`${item.key}_title`, t(`${item.key}.title`))}
               </h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
-                {t(`${item.key}.desc`)}
-              </p>
+              <CmsText text={txt(`${item.key}_desc`, t(`${item.key}.desc`))} className="text-gray-600 leading-relaxed text-sm" />
             </div>
           ))}
         </div>

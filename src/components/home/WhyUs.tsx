@@ -2,6 +2,7 @@ import {useTranslations, useLocale} from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import {Zap, ShieldCheck, Scale, Headphones, RefreshCw, BadgeDollarSign, CheckCircle} from 'lucide-react';
+import CmsText from '@/components/shared/CmsText';
 
 type WhyUsProps = {
   /** Optional ERP-managed copy for the `why-us` section (flat text fields). */
@@ -32,10 +33,11 @@ export default function WhyUs({section = {}}: WhyUsProps) {
           <div className="relative order-2 lg:order-1">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl">
               <Image
-                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=700&q=85&auto=format&fit=crop"
+                src={section.image_url || 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=700&q=85&auto=format&fit=crop'}
                 alt="Professional team meeting"
                 width={600}
                 height={520}
+                unoptimized={!!section.image_url}
                 className="w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/40 to-transparent" />
@@ -62,7 +64,7 @@ export default function WhyUs({section = {}}: WhyUsProps) {
               {txt('heading', t('title'))}
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-brand-dark mb-3">{txt('heading', t('title'))}</h2>
-            <p className="text-gray-500 mb-8">{txt('body', t('subtitle'))}</p>
+            <CmsText text={txt('body', t('subtitle'))} className="text-gray-500 mb-8 leading-relaxed" />
 
             <div className="space-y-4">
               {reasons.map((reason) => (
@@ -75,7 +77,7 @@ export default function WhyUs({section = {}}: WhyUsProps) {
                   </div>
                   <div>
                     <h3 className="font-bold text-brand-dark mb-0.5">{txt(`${reason.key}_title`, t(`${reason.key}.title`))}</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">{txt(`${reason.key}_desc`, t(`${reason.key}.desc`))}</p>
+                    <CmsText text={txt(`${reason.key}_desc`, t(`${reason.key}.desc`))} className="text-gray-500 text-sm leading-relaxed" />
                   </div>
                 </div>
               ))}

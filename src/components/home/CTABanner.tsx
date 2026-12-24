@@ -1,6 +1,7 @@
 import {useTranslations, useLocale} from 'next-intl';
 import Link from 'next/link';
 import {Phone, Users} from 'lucide-react';
+import CmsText from '@/components/shared/CmsText';
 
 const WhatsAppIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -8,10 +9,14 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-export default function CTABanner() {
+export default function CTABanner({section = {}, whatsappNumber}: {section?: Record<string, string>; whatsappNumber?: string}) {
   const t = useTranslations('cta');
   const tNav = useTranslations('nav');
   const locale = useLocale();
+  const txt = (field: string, fallback: string) => section[field] || fallback;
+  const waDigits = (section.whatsapp_number || whatsappNumber || '966920021201').replace(/\D/g, '') || '966920021201';
+  const rawCtaUrl = section.cta_url || '/contact';
+  const ctaHref = rawCtaUrl.startsWith('http') ? rawCtaUrl : `/${locale}${rawCtaUrl.startsWith('/') ? rawCtaUrl : `/${rawCtaUrl}`}`;
 
   return (
     <section className="py-20 bg-brand-dark relative overflow-hidden">
@@ -22,31 +27,31 @@ export default function CTABanner() {
         }}
       />
       <div className="relative max-w-4xl mx-auto px-4 text-center">
-        <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">{t('title')}</h2>
-        <p className="text-white/70 text-lg mb-10">{t('subtitle')}</p>
+        <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">{txt('heading', t('title'))}</h2>
+        <CmsText text={txt('body', t('subtitle'))} className="text-white/70 text-lg mb-10" />
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             href={`/${locale}/request-cv`}
             className="flex items-center gap-2 bg-[#16201a] hover:bg-[#23332a] text-white px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 hover:scale-105 shadow-lg"
           >
             <Users size={18} />
-            {tNav('browseCVs')}
+            {txt('browse_label', tNav('browseCVs'))}
           </Link>
           <Link
-            href={`/${locale}/contact`}
+            href={ctaHref}
             className="flex items-center gap-2 bg-brand-orange hover:bg-brand-orange-dark text-white px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 hover:scale-105 shadow-lg shadow-brand-orange/30"
           >
             <Phone size={18} />
-            {t('button')}
+            {txt('cta_label', t('button'))}
           </Link>
           <a
-            href="https://wa.me/966920021201"
+            href={`https://wa.me/${waDigits}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-8 py-3.5 rounded-xl font-bold text-base transition-all duration-200 hover:scale-105"
           >
             <WhatsAppIcon />
-            {t('whatsapp')}
+            {txt('whatsapp_label', t('whatsapp'))}
           </a>
         </div>
       </div>

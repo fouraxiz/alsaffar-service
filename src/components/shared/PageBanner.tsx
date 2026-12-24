@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import React from 'react';
 import { Briefcase, Target, MapPin, Search, FileText } from 'lucide-react';
+import { stripHtml } from '@/lib/richText';
 
 type PageBannerProps = {
   title: string;
@@ -115,7 +116,7 @@ export default function PageBanner({ title, subtitle, badgeText, iconType = 'ser
             {title}
           </h1>
           <p className="text-gray-300 text-lg md:text-xl font-medium max-w-xl leading-relaxed">
-            {subtitle}
+            {stripHtml(subtitle)}
           </p>
         </div>
 

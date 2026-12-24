@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type {Metadata} from 'next';
 import {buildAlternates} from '@/lib/seo';
 import PageBanner from '@/components/shared/PageBanner';
+import CmsText from '@/components/shared/CmsText';
 import {getSite} from '@/lib/getSite';
 import {getPageCms, type PageCms} from '@/lib/getPageContent';
 
@@ -113,7 +114,7 @@ function AboutContent({officeAddress, cms}: {officeAddress: string; cms: PageCms
               <h2 className="text-4xl font-black text-brand-dark mb-6 leading-tight">
                 {txt('about-story', 'heading', isAr ? 'رائدون في استقدام العمالة منذ أكثر من 15 عامًا' : 'Leading Recruitment Excellence for 15+ Years')}
               </h2>
-              <p className="text-gray-500 text-lg leading-relaxed">{txt('about-story', 'body', t('story'))}</p>
+              <CmsText text={txt('about-story', 'body', t('story'))} className="text-gray-500 text-lg leading-relaxed" />
             </div>
             <div className="relative min-h-[400px] rounded-2xl overflow-hidden shadow-2xl">
               <Image
@@ -142,14 +143,14 @@ function AboutContent({officeAddress, cms}: {officeAddress: string; cms: PageCms
                 <Target size={34} className="text-brand-orange" />
               </div>
               <h3 className="text-2xl font-black text-brand-dark mb-4">{txt('about-mission-vision', 'mission_title', t('mission'))}</h3>
-              <p className="text-gray-500 text-lg leading-relaxed">{txt('about-mission-vision', 'mission_body', t('missionText'))}</p>
+              <CmsText text={txt('about-mission-vision', 'mission_body', t('missionText'))} className="text-gray-500 text-lg leading-relaxed" />
             </div>
             <div className="bg-brand-dark rounded-2xl p-10 shadow-sm">
               <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
                 <Eye size={34} className="text-white" />
               </div>
               <h3 className="text-2xl font-black text-white mb-4">{txt('about-mission-vision', 'vision_title', t('vision'))}</h3>
-              <p className="text-white/70 text-lg leading-relaxed">{txt('about-mission-vision', 'vision_body', t('visionText'))}</p>
+              <CmsText text={txt('about-mission-vision', 'vision_body', t('visionText'))} className="text-white/70 text-lg leading-relaxed" />
             </div>
           </div>
         </div>
@@ -173,7 +174,7 @@ function AboutContent({officeAddress, cms}: {officeAddress: string; cms: PageCms
                   {val.icon}
                 </div>
                 <h3 className="text-xl font-black text-brand-dark mb-3">{val.title}</h3>
-                <p className="text-gray-500 leading-relaxed">{val.desc}</p>
+                <CmsText text={val.desc} className="text-gray-500 leading-relaxed" />
               </div>
             ))}
           </div>
