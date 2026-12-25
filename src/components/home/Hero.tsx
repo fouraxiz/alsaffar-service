@@ -34,7 +34,9 @@ export default function Hero({ initialContent }: HeroProps = {}) {
   const subtitle = initialContent?.subtitle || t('subtitle');
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-white/60 via-brand-light/55 to-orange-50/60">
+    // Fills the rest of the first screen (viewport minus the fixed header and the 100px banner strip) instead of a
+    // full extra screen height, so the hero is seen whole without scrolling.
+    <section className="relative min-h-[calc(100svh-4rem-100px)] md:min-h-[calc(100svh-6rem-100px)] flex items-center overflow-hidden bg-gradient-to-br from-white/60 via-brand-light/55 to-orange-50/60">
       {/* Subtle background pattern */}
       <div
         className="absolute inset-0 opacity-[0.04]"

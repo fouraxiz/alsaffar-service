@@ -191,7 +191,9 @@ export default function MotionBanner({ initialBanners }: MotionBannerProps) {
 
   return (
     <div
-      className="w-full relative overflow-hidden mt-[64px] md:mt-[102px] motion-banner-wrapper sticky top-[64px] md:top-[102px] z-30 select-none"
+      /* Sits right under the fixed header: 4rem nav on mobile, 2rem top bar + 4rem nav from md (rem, so it
+         follows the root font size instead of a hard-coded 102px that left a gap). */
+      className="w-full relative overflow-hidden mt-[4rem] md:mt-[6rem] motion-banner-wrapper sticky top-[4rem] md:top-[6rem] z-30 select-none"
       dir="ltr"
     >
       <style>{`

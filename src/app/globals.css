@@ -50,7 +50,8 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 17px;
+  /* Browser default (16px). 17px scaled every rem-based size ~6% up and made the whole site look zoomed in. */
+  font-size: 16px;
 }
 
 body {
